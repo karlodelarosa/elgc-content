@@ -1,5 +1,7 @@
 # Plan: Tagalog devotional authoring
 
+> Superseded: devotionals now use one document with localized fields. See README.
+
 Implementation scope confirmed 2026-12-28: deliver the CMS authoring structure
 first. Defer consumer query changes and Circles/frontend language selection to a
 later task. See [todo.md](todo.md) for current implementation and verification status.

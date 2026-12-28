@@ -21,12 +21,11 @@ Tests use Node's built-in test runner and TypeScript stripping (Node 22.18+ or 2
 
 - **Devotionals → All Devotionals** opens the complete reading list.
 - **Devotionals → By Category** lists categories dynamically from Sanity.
-- **Devotionals → By Language** separates English and Tagalog, with a creation
-  option for the selected language. Older documents without a language appear
-  under English and are labeled **English (legacy)**; their stored data is unchanged.
 - **Devotional Categories** manages the shared taxonomy; there are no seeded categories.
 - Devotional fields are grouped under **Details**, **Content**, and **Reflection**.
-- Generate slugs from the title/name. Required fields and scripture ranges are
+- **Title (internal)** is for finding devotionals in the CMS and is never shown to
+  readers; **Devotional title** is the reader-facing title.
+- Generate slugs from the devotional title/category name. Required fields and scripture ranges are
   validated before publishing.
 - The shared scripture picker searches all 66 books and stores only
   `{_type: 'scriptureReference', book, chapter, verseStart, verseEnd?}`.
@@ -37,45 +36,32 @@ Tests use Node's built-in test runner and TypeScript stripping (Node 22.18+ or 2
 - **Images** manages reusable image documents with a title, image, alternative text,
   and optional caption. Publish the image, then select it as a cover or insert a
   **Reusable image** in rich text. Updating its metadata updates every reference.
-  Previous inline covers are preserved as read-only fields; select a shared cover
-  to replace them. Inline rich-text uploads remain supported.
+  Previous inline category covers are preserved as read-only fields; select a shared
+  cover to replace them. Inline rich-text uploads remain supported.
 - Content is collectively published under ELGC, with no author model.
 
 ## English and Tagalog authoring
 
-Choose **Devotional (English)** or **Devotional (Tagalog)** from the New document
-menu. Both use the same Details, Content, and Reflection tabs. Language is shown
-in Details and locked once set. English uses `en`; Tagalog uses `tl`.
+Each devotional is one document. These fields contain one input per language,
+stored as `{en, tl}`: **Devotional title**, **Slug**, **Summary**, **Content**,
+**Reflection questions**, and **Prayer guide**. Everything else is shared,
+including the category, reading date, Scripture references, and cover image.
 
-To make a translation, open the existing devotional and use its **Translations**
-menu to choose the other language. For an older devotional without a language,
-first confirm its actual language in Details. This makes a draft change; it does
-not publish the existing document. Language must be confirmed before the next
-publication or creating a translation. There is no bulk
-migration or automatic language assignment for stored content.
+A devotional can be published in one language or both. Once any field is written
+in a language, its title, slug, summary, and content are required to publish.
+Slugs are generated from, and unique within, their own language.
 
-The translation plugin creates a linked draft with a new ID and copies the source
-text, category, reading date, Scripture references, and images. It does not
-translate the prose automatically. Translate all reader-facing text, then generate
-a new globally unique slug from the translated title. The source slug stays intact.
-Use the translation menu to reopen the counterpart rather than making a duplicate.
-Each version is edited and published independently; changes do not synchronize.
-Bulk publication is disabled.
+To add a language, add it to `supportedLanguages` in `src/languages.ts`.
 
 Follow [the devotional writing guide](docs/devotional-writing-guide.md), including
-a fluent Tagalog editor's review of natural wording, biblical meaning, three
-reflection questions, prayer guidance, and image alternative text. Categories and
-Studio controls remain shared/English. To localize image alternative text/captions,
-create another image document reusing the asset instead of changing shared metadata.
-Scripture references retain canonical book IDs and numbering; this change does
-not add a Tagalog Bible-text provider.
+a fluent Tagalog editor's review. Category names and image alternative text are
+shared and not localized. Scripture references retain canonical book IDs and
+numbering; there is no Tagalog Bible-text provider.
 
-**CMS-first rollout:** Circles, elgchurch.com, and `src/queries.ts` are unchanged.
-The current queries do not filter by language. Keep Tagalog versions as drafts
-until those consumers support language selection and filtering; otherwise published
-Tagalog devotionals can appear alongside English in existing reading lists.
-Local tests/builds do not deploy schemas or the hosted Studio and do not publish
-content. Schema metadata and Studio deployment are separate release steps.
+**Older devotionals:** documents created before this structure hold plain values
+in the localized fields. Studio reports them as invalid, and the queries below
+leave them out until they are recreated. Consuming apps must adopt the new field
+shapes; schema metadata and Studio deployment are separate release steps.
 
 See [Bible metadata](src/bible/METADATA.md) for numbering conventions and provenance.
 
@@ -91,8 +77,13 @@ import {DEVOTIONS_BY_DATE_QUERY, manilaDate} from './src/queries'
 
 const devotionals = await client.fetch(DEVOTIONS_BY_DATE_QUERY, {
   date: manilaDate(),
+  language: 'tl',
 })
 ```
+
+Every query requires `$language` (`en` or `tl`). Results contain that language's
+values directly, with `title` holding the devotional title. Devotionals without a
+slug in that language are left out; there is no fallback to another language.
 
 `devotionalDate` is a calendar date in **Asia/Manila**, not a UTC timestamp. The
 category query accepts `$categorySlug` and `$date` and excludes future reading
@@ -111,7 +102,4 @@ should render those alongside inline `_type: "image"` blocks.
 
 Use **Summary** in the Details tab for a short introduction for lists and sharing,
 and **Content** in the Content tab for the full devotional. Both use the shared
-rich-text editor with headings, lists, links, and images. Summary is stored as
-`summaryRichText`; existing plain-text summaries remain visible as read-only
-**Previous summary** fields for copying into the formatted editor. GROQ returns
-the formatted summary with a fallback to older plain text for compatibility.
+rich-text editor with headings, lists, links, and images.

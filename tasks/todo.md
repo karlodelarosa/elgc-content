@@ -1,5 +1,7 @@
 # Tagalog content implementation tasks
 
+> Superseded: devotionals now use one document with localized fields. See README.
+
 ## CMS-first status — 2026-12-28
 
 - Implemented locally: explicit English/Tagalog templates, language field and

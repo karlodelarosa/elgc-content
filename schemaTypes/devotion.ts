@@ -1,6 +1,43 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
-import {defineArrayMember, defineField, defineType} from 'sanity'
-import {languageTitle, supportedLanguages, validateLanguage} from '../src/languages'
+import {
+  defineArrayMember,
+  defineField,
+  defineType,
+  type FieldDefinition,
+  type SanityDocument,
+} from 'sanity'
+import {startedLanguages, supportedLanguages, validateLocalized} from '../src/languages'
+
+type LocaleField = Omit<FieldDefinition, 'name' | 'title'>
+
+/** One field containing an input for every supported language. */
+function localizedField(options: {
+  name: string
+  title: string
+  group: string
+  description: string
+  /** Lowercase label for validation messages; omit for optional fields. */
+  requiredLabel?: string
+  locale: (language: string) => LocaleField
+}) {
+  const {name, title, group, description, requiredLabel, locale} = options
+  return defineField({
+    name,
+    title,
+    type: 'object',
+    group,
+    description,
+    options: {collapsible: true, collapsed: false},
+    fields: supportedLanguages.map(
+      (language) =>
+        ({...locale(language.id), name: language.id, title: language.title}) as FieldDefinition,
+    ),
+    validation: requiredLabel
+      ? (rule) =>
+          rule.custom((value, {document}) => validateLocalized(value, document, requiredLabel))
+      : undefined,
+  })
+}
 
 export const devotion = defineType({
   name: 'devotion',
@@ -14,33 +51,35 @@ export const devotion = defineType({
   ],
   fields: [
     defineField({
-      name: 'language',
-      type: 'string',
-      group: 'details',
-      description:
-        'Write all text in this language. Translations copy source text for editing; review and replace it before publishing. For older English devotionals, confirm English once to enable translations.',
-      options: {
-        list: supportedLanguages.map(({id, title}) => ({title, value: id})),
-        layout: 'radio',
-      },
-      readOnly: ({value}) => validateLanguage(value) === true,
-      validation: (rule) => rule.custom(validateLanguage),
-    }),
-    defineField({
       name: 'title',
+      title: 'Title (internal)',
       type: 'string',
       group: 'details',
-      description: 'The devotional title displayed to readers.',
+      description: 'For finding this devotional in the CMS. Readers never see it.',
       validation: (rule) =>
         rule.required().custom((value) => !value || Boolean(value.trim()) || 'Enter a title.'),
     }),
-    defineField({
-      name: 'slug',
-      type: 'slug',
+    localizedField({
+      name: 'devotionalTitle',
+      title: 'Devotional title',
       group: 'details',
-      description: 'Generate a stable URL identifier from the title.',
-      options: {source: 'title', documentInternationalization: {exclude: true}},
-      validation: (rule) => rule.required(),
+      description: 'The title displayed to readers.',
+      requiredLabel: 'devotional title',
+      locale: () => ({type: 'string'}),
+    }),
+    localizedField({
+      name: 'slug',
+      title: 'Slug',
+      group: 'details',
+      description: 'Generate a stable URL identifier from the devotional title in each language.',
+      requiredLabel: 'slug',
+      locale: (language) => ({
+        type: 'slug',
+        options: {
+          source: (document: SanityDocument) =>
+            (document.devotionalTitle as Record<string, string> | undefined)?.[language] ?? '',
+        },
+      }),
     }),
     defineField({
       name: 'category',
@@ -66,26 +105,14 @@ export const devotion = defineType({
       description: 'Choose the main passage for this devotional.',
       validation: (rule) => rule.required(),
     }),
-    defineField({
-      name: 'summaryRichText',
+    localizedField({
+      name: 'summary',
       title: 'Summary',
-      type: 'richText',
       group: 'details',
       description:
         'A short description for the link preview when this devotional is shared publicly, such as on Facebook or messaging apps.',
-      validation: (rule) => rule.required().min(1),
-    }),
-    defineField({
-      name: 'summary',
-      title: 'Previous summary',
-      type: 'text',
-      group: 'details',
-      hidden: ({value}) => value === undefined,
-      readOnly: true,
-      deprecated: {
-        reason:
-          'Copy this previous text into the formatted Summary above. The original is preserved.',
-      },
+      requiredLabel: 'summary',
+      locale: () => ({type: 'richText'}),
     }),
     defineField({
       name: 'coverImageReference',
@@ -96,71 +123,38 @@ export const devotion = defineType({
       description:
         'Select or create a reusable image. Shared image updates apply everywhere it is used.',
     }),
-    defineField({
-      name: 'coverImage',
-      title: 'Previous cover image',
-      type: 'image',
-      readOnly: true,
-      hidden: ({value}) => value === undefined,
-      deprecated: {
-        reason: 'Select a reusable cover image above. This previous upload is preserved.',
-      },
-      group: 'details',
-      options: {hotspot: true},
-      description: 'Optional cover for devotional cards and detail views.',
-      validation: (rule) => rule.assetRequired(),
-      fields: [
-        defineField({
-          name: 'alt',
-          title: 'Alternative text',
-          type: 'string',
-          validation: (rule) => rule.required(),
-        }),
-      ],
-    }),
-    defineField({
+    localizedField({
       name: 'content',
-      type: 'richText',
+      title: 'Content',
       group: 'content',
       description: 'The devotional teaching, collectively published under ELGC.',
-      validation: (rule) =>
-        rule
-          .required()
-          .min(1)
-          .custom(
-            (blocks) =>
-              !blocks ||
-              (Array.isArray(blocks) &&
-                blocks.some(
-                  (block) =>
-                    block._type === 'image' ||
-                    (block._type === 'reference' && Boolean(block._ref)) ||
-                    (Array.isArray(block.children) &&
-                      block.children.some((span: {text?: string}) => span.text?.trim())),
-                )) ||
-              'Add devotional text or an image.',
-          ),
+      requiredLabel: 'content',
+      locale: () => ({type: 'richText'}),
     }),
-    defineField({
+    localizedField({
       name: 'reflectionQuestions',
-      type: 'array',
+      title: 'Reflection questions',
       group: 'reflection',
       description: 'Questions for personal reflection or Circles discussion.',
-      of: [
-        defineArrayMember({
-          type: 'string',
-          validation: (rule) =>
-            rule
-              .required()
-              .custom((value) => !value || Boolean(value.trim()) || 'Enter a question.'),
-        }),
-      ],
+      locale: () => ({
+        type: 'array',
+        of: [
+          defineArrayMember({
+            type: 'string',
+            validation: (rule) =>
+              rule
+                .required()
+                .custom((value) => !value || Boolean(value.trim()) || 'Enter a question.'),
+          }),
+        ],
+      }),
     }),
-    defineField({
+    localizedField({
       name: 'prayerGuide',
-      type: 'richText',
+      title: 'Prayer guide',
       group: 'reflection',
       description: 'Optional prompts to guide prayer.',
+      locale: () => ({type: 'richText'}),
     }),
     defineField({
       name: 'companionScriptures',
@@ -182,14 +176,21 @@ export const devotion = defineType({
       title: 'title',
       category: 'category.name',
       date: 'devotionalDate',
-      language: 'language',
+      devotionalTitle: 'devotionalTitle',
       media: 'coverImageReference.image',
-      legacyMedia: 'coverImage',
     },
-    prepare: ({title, category, date, language, media, legacyMedia}) => ({
+    prepare: ({title, category, date, devotionalTitle, media}) => ({
       title: title || 'Untitled devotional',
-      subtitle: [languageTitle(language), date, category].filter(Boolean).join(' · '),
-      media: media || legacyMedia || DocumentTextIcon,
+      subtitle: [
+        startedLanguages({devotionalTitle})
+          .map((language) => language.title)
+          .join(', '),
+        date,
+        category,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      media: media || DocumentTextIcon,
     }),
   },
 })

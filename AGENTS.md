@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Devotional content expansion
 
-For every devotional expansion request, automatically follow [the ELGC Circles devotional writing guide](docs/devotional-writing-guide.md). Use “More Than an Emotion” as the primary editorial reference, map content to the existing Sanity fields, preserve metadata, and do not publish or change publication status without explicit user approval. The user only needs to provide an outline or identify an existing devotional.
+For every devotional expansion request, automatically follow [the ELGC Circles devotional writing guide](docs/devotional-writing-guide.md). Use “Ang Laban ng Laman at Espiritu” as the primary editorial reference, map content to the existing Sanity fields, preserve metadata, and do not publish or change publication status without explicit user approval. The user only needs to provide an outline or identify an existing devotional.
 
 ## Unclaimed projects (created with `sanity new`)
 

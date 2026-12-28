@@ -8,16 +8,20 @@ Produce a complete, publication-ready devotional. Publication-ready describes ed
 
 ## Primary editorial reference
 
-Read the existing devotional **“More Than an Emotion”** before writing, using its current content as the primary reference for style, structure, formatting, spiritual depth, and length. Its Sanity document ID is `003645c5-6507-4f37-94e3-11b658f10320` in project `7nvpldws`, dataset `production`. Prefer an authorized current draft when available; otherwise use the published document. If the reference cannot be accessed, say so and use the observed patterns below without claiming to have read a current version.
+Read the existing devotional **“Ang Laban ng Laman at Espiritu”** before writing, using its current content as the primary reference for style, structure, formatting, and spiritual depth. It is written in Tagalog; for English devotionals, follow the same structure and pastoral approach in natural English rather than translating its phrasing.
 
-The reference was reviewed when establishing this guide. It belongs to Worship and uses John 14:15–17 as its main reading. Its reusable patterns are:
+Its Sanity document ID is `1c6dbcff-c538-4b2c-81b7-01bbb533122c` in project `7nvpldws`, dataset `production`. If that ID no longer exists because the devotional was recreated, find it by its Tagalog title. It may still hold plain values from before the localized structure: read them, but write new content in the localized shape described below. Prefer an authorized current draft when available; otherwise use the published document. If the reference cannot be accessed, say so and use the observed patterns below without claiming to have read a current version.
 
-- An opening question about a recognizable experience, followed by short paragraphs that name the spiritual concern.
-- Two descriptive `h3` sections that develop the teaching rather than merely list points. Let each new outline determine the appropriate number of sections.
-- Biblical context before application: Jesus' promise to His disciples is explained before its significance for believers today.
-- Plain, conversational language, a pastoral tone, and concrete applications such as forgiveness, obedience, prayer, and life at home or work.
-- Sparing emphasis, including a significant bold takeaway; a brief original-language explanation only where it clarifies the passage.
-- A closing call to faithful everyday living, exactly three personal reflection questions, and a paragraph that guides prayer rather than scripts it.
+The reference was reviewed when it was chosen for this guide. It belongs to Foundations and uses Galatians 5:16–18 as its main reading. Its reusable patterns are:
+
+- An opening question about a recognizable struggle, followed by short paragraphs that name the spiritual concern and introduce the passage.
+- Three descriptive `h3` sections that develop the teaching: why the struggle exists, why rules alone cannot resolve it, and how to respond. Let each new outline determine the appropriate number of sections.
+- Biblical explanation before application: Paul's meaning is explained, including what “flesh” refers to, before its significance for daily life.
+- Plain, conversational language and a pastoral tone that admits real difficulty, corrects likely misunderstandings, and gives concrete situations such as forgiveness, humble service, and responding when hurt.
+- Sparing bold emphasis within paragraphs, reserved for significant takeaways, including the closing one.
+- A closing call to daily dependence on God, exactly three personal reflection questions, and a paragraph that guides prayer rather than scripts it.
+
+Do not copy its generic “Devotional Content” `h2` at the start of the body; begin with the opening itself. Its body is about 800 words, longer than the target below, so do not use it as a length reference.
 
 Follow these editorial patterns without copying the reference's wording, illustrations, topic, or rhetorical contrasts into unrelated devotionals. The requirements below govern where they are more specific than the reference.
 
@@ -40,25 +44,23 @@ Follow these editorial patterns without copying the reference's wording, illustr
 
 ## Writing and biblical interpretation
 
-- Write in the devotional's selected language: natural, conversational English
+- Write in the requested language: natural, conversational English
   (`en`) or Tagalog (`tl`), accessible to both new and mature believers. For a
   new field-ready devotional, honor the user's requested language; use English
-  when none is specified. Do not change an existing document's language as part
-  of an expansion.
+  when none is specified. Do not change an existing document's other languages as
+  part of an expansion.
 - For Tagalog, use clear everyday language and a pastoral tone rather than
   word-for-word English phrasing or unnecessarily formal vocabulary. Keep
   theological terms consistent and have a fluent Tagalog editor review meaning
   and readability before publication. Preserve the same structure, depth,
   approximate body-length target, three reflection questions, and prayer guidance.
-- A linked translation is a separate draft. The translation menu copies source
-  text as a starting point; translate the title, summary, body, reflection
-  questions, and prayer guide, then generate a unique slug for the new version.
-  Preserve the source document's slug. Check copied metadata rather than assuming
-  later changes will synchronize between versions.
+- Both languages live in one document. To translate, fill the other language's
+  inputs for the devotional title, slug, summary, content, reflection questions,
+  and prayer guide. Leave the source language's text and slug unchanged.
 - Be biblically grounded, theologically sound, pastoral, reflective, and practical. Prioritize spiritual depth over motivational language.
 - Read the main passage in its literary and historical context. Explain what it communicates in that setting before applying it today; do not collect verses to support a predetermined point.
 - Correct theological inaccuracies in the outline while preserving its intended message where faithful to Scripture. Briefly flag substantial corrections in the handoff to the user.
-- Avoid generic AI phrasing, excessive repetition, unnecessary analogies, forced contrasts, and overly dramatic claims. Do not force every topic into the reference's emotional-experience framing.
+- Avoid generic AI phrasing, excessive repetition, unnecessary analogies, forced contrasts, and overly dramatic claims. Do not force every topic into the reference's inner-struggle framing.
 - Use short, readable paragraphs and natural transitions. Each section should develop an idea rather than repeat the theme.
 - Use bold emphasis sparingly for significant takeaways, not entire paragraphs.
 - Include Greek or Hebrew explanations only when accurate, verified, and genuinely helpful. Do not derive theological claims from a word's roots alone or imply that every possible meaning applies in the passage.
@@ -66,30 +68,33 @@ Follow these editorial patterns without copying the reference's wording, illustr
 
 ## Sanity field mapping and formatting
 
+Localized fields are objects with one value per language: `{en, tl}`. Write to the language's path, such as `content.tl`, and never replace the whole object.
+
 Follow `schemaTypes/devotion.ts`, `schemaTypes/richText.ts`, and `schemaTypes/scriptureReference.ts`. Recheck them before a content update so this guide does not override later schema changes.
 
 | Content | Existing field | Format |
 | --- | --- | --- |
-| Title | `title` | String |
+| Internal title | `title` | String for CMS searching; not shown to readers |
+| Title | `devotionalTitle.<language>` | String |
+| Slug | `slug.<language>` | Slug generated from that language's title |
 | Category | `category` | Existing `devotionCategory` reference |
-| Summary | `summaryRichText` | Portable Text; normally one plain paragraph |
+| Summary | `summary.<language>` | Portable Text; normally one plain paragraph |
 | Main Scripture | `mainScripture` | `scriptureReference` object |
-| Entire devotional body | `content` | One Portable Text array, including all section headings and paragraphs |
-| Personal reflection | `reflectionQuestions` | Array of exactly three strings |
-| Prayer guide | `prayerGuide` | Portable Text; one short paragraph |
+| Entire devotional body | `content.<language>` | One Portable Text array, including all section headings and paragraphs |
+| Personal reflection | `reflectionQuestions.<language>` | Array of exactly three strings |
+| Prayer guide | `prayerGuide.<language>` | Portable Text; one short paragraph |
 | Further reading | `companionScriptures` | Array of `scriptureReference` objects |
 
 Use `normal` blocks for paragraphs and `h3` blocks for descriptive section headings, following the reference. Use `strong` and `em` span marks only when needed. Store actual Portable Text blocks and spans, not literal Markdown heading or emphasis syntax inside text spans. Preserve existing keys for retained blocks, spans, and array objects; give new objects unique keys where required. Retain existing body images and references unless their removal is explicitly requested.
 
 Scripture references store `{_type: 'scriptureReference', book, chapter, verseStart, verseEnd?}`. Use standard USFM book IDs from the existing Bible metadata, valid chapter and verse numbers, and the existing English/KJV numbering convention. Omit `verseEnd` for a single verse. A reference supports a range within one chapter; do not invent cross-chapter fields or truncate a supplied reading silently. Ask how to represent a main reading that cannot fit the existing field, without changing the schema. Companion passages can be represented as separate valid references.
 
-Selecting Tagalog does not select a Bible translation or supply Tagalog verse
+Writing in Tagalog does not select a Bible translation or supply Tagalog verse
 text. Keep the same structured references and verify any necessary quotation
-against the actual translation used. Category labels remain shared. For Tagalog
-image alternative text or captions, use a separate reusable-image document with
-the same image asset; do not translate shared English metadata in place.
+against the actual translation used. Category labels, cover images, and image
+alternative text are shared; do not translate shared English metadata in place.
 
-Write new summaries to `summaryRichText`. The legacy `summary` field is read-only and deprecated; preserve it. Likewise preserve both `coverImageReference` and legacy `coverImage`.
+Documents created before the localized structure may still hold plain values in these fields. Do not patch those in place; tell the user they need to be recreated.
 
 ## Expansion and delivery workflow
 

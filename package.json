@@ -18,7 +18,6 @@
     "sanity"
   ],
   "dependencies": {
-    "@sanity/document-internationalization": "^7.0.5",
     "@sanity/icons": "^5.4.1",
     "@sanity/ui": "^4.4.16",
     "@sanity/vision": "^7.1.0",
