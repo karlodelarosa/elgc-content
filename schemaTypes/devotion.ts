@@ -1,5 +1,6 @@
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {languageTitle, supportedLanguages, validateLanguage} from '../src/languages'
 
 export const devotion = defineType({
   name: 'devotion',
@@ -13,6 +14,19 @@ export const devotion = defineType({
   ],
   fields: [
     defineField({
+      name: 'language',
+      type: 'string',
+      group: 'details',
+      description:
+        'Write all text in this language. Translations copy source text for editing; review and replace it before publishing. For older English devotionals, confirm English once to enable translations.',
+      options: {
+        list: supportedLanguages.map(({id, title}) => ({title, value: id})),
+        layout: 'radio',
+      },
+      readOnly: ({value}) => validateLanguage(value) === true,
+      validation: (rule) => rule.custom(validateLanguage),
+    }),
+    defineField({
       name: 'title',
       type: 'string',
       group: 'details',
@@ -25,7 +39,7 @@ export const devotion = defineType({
       type: 'slug',
       group: 'details',
       description: 'Generate a stable URL identifier from the title.',
-      options: {source: 'title'},
+      options: {source: 'title', documentInternationalization: {exclude: true}},
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -168,12 +182,13 @@ export const devotion = defineType({
       title: 'title',
       category: 'category.name',
       date: 'devotionalDate',
+      language: 'language',
       media: 'coverImageReference.image',
       legacyMedia: 'coverImage',
     },
-    prepare: ({title, category, date, media, legacyMedia}) => ({
+    prepare: ({title, category, date, language, media, legacyMedia}) => ({
       title: title || 'Untitled devotional',
-      subtitle: [date, category].filter(Boolean).join(' · '),
+      subtitle: [languageTitle(language), date, category].filter(Boolean).join(' · '),
       media: media || legacyMedia || DocumentTextIcon,
     }),
   },

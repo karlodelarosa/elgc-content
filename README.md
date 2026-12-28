@@ -21,6 +21,9 @@ Tests use Node's built-in test runner and TypeScript stripping (Node 22.18+ or 2
 
 - **Devotionals → All Devotionals** opens the complete reading list.
 - **Devotionals → By Category** lists categories dynamically from Sanity.
+- **Devotionals → By Language** separates English and Tagalog, with a creation
+  option for the selected language. Older documents without a language appear
+  under English and are labeled **English (legacy)**; their stored data is unchanged.
 - **Devotional Categories** manages the shared taxonomy; there are no seeded categories.
 - Devotional fields are grouped under **Details**, **Content**, and **Reflection**.
 - Generate slugs from the title/name. Required fields and scripture ranges are
@@ -37,6 +40,42 @@ Tests use Node's built-in test runner and TypeScript stripping (Node 22.18+ or 2
   Previous inline covers are preserved as read-only fields; select a shared cover
   to replace them. Inline rich-text uploads remain supported.
 - Content is collectively published under ELGC, with no author model.
+
+## English and Tagalog authoring
+
+Choose **Devotional (English)** or **Devotional (Tagalog)** from the New document
+menu. Both use the same Details, Content, and Reflection tabs. Language is shown
+in Details and locked once set. English uses `en`; Tagalog uses `tl`.
+
+To make a translation, open the existing devotional and use its **Translations**
+menu to choose the other language. For an older devotional without a language,
+first confirm its actual language in Details. This makes a draft change; it does
+not publish the existing document. Language must be confirmed before the next
+publication or creating a translation. There is no bulk
+migration or automatic language assignment for stored content.
+
+The translation plugin creates a linked draft with a new ID and copies the source
+text, category, reading date, Scripture references, and images. It does not
+translate the prose automatically. Translate all reader-facing text, then generate
+a new globally unique slug from the translated title. The source slug stays intact.
+Use the translation menu to reopen the counterpart rather than making a duplicate.
+Each version is edited and published independently; changes do not synchronize.
+Bulk publication is disabled.
+
+Follow [the devotional writing guide](docs/devotional-writing-guide.md), including
+a fluent Tagalog editor's review of natural wording, biblical meaning, three
+reflection questions, prayer guidance, and image alternative text. Categories and
+Studio controls remain shared/English. To localize image alternative text/captions,
+create another image document reusing the asset instead of changing shared metadata.
+Scripture references retain canonical book IDs and numbering; this change does
+not add a Tagalog Bible-text provider.
+
+**CMS-first rollout:** Circles, elgchurch.com, and `src/queries.ts` are unchanged.
+The current queries do not filter by language. Keep Tagalog versions as drafts
+until those consumers support language selection and filtering; otherwise published
+Tagalog devotionals can appear alongside English in existing reading lists.
+Local tests/builds do not deploy schemas or the hosted Studio and do not publish
+content. Schema metadata and Studio deployment are separate release steps.
 
 See [Bible metadata](src/bible/METADATA.md) for numbering conventions and provenance.
 

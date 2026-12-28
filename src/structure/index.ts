@@ -2,6 +2,7 @@ import {ImageIcon} from '@sanity/icons/Image'
 import {BookIcon} from '@sanity/icons/Book'
 import {TagIcon} from '@sanity/icons/Tag'
 import type {StructureResolver} from 'sanity/structure'
+import {devotionLanguageFilter, supportedLanguages} from '../languages'
 
 export const structure: StructureResolver = (S) =>
   S.list()
@@ -15,6 +16,30 @@ export const structure: StructureResolver = (S) =>
             .title('Devotionals')
             .items([
               S.documentTypeListItem('devotion').title('All Devotionals'),
+              S.listItem()
+                .title('By Language')
+                .icon(BookIcon)
+                .child(
+                  S.list()
+                    .title('By Language')
+                    .items(
+                      supportedLanguages.map(({id, title}) =>
+                        S.listItem()
+                          .id(`devotions-${id}`)
+                          .title(title)
+                          .child(
+                            S.documentList()
+                              .id(`devotions-${id}`)
+                              .title(`${title} Devotionals`)
+                              .schemaType('devotion')
+                              .filter(devotionLanguageFilter)
+                              .params({language: id})
+                              .initialValueTemplates([S.initialValueTemplateItem(`devotion-${id}`)])
+                              .defaultOrdering([{field: 'devotionalDate', direction: 'desc'}]),
+                          ),
+                      ),
+                    ),
+                ),
               S.listItem()
                 .title('By Category')
                 .icon(TagIcon)
